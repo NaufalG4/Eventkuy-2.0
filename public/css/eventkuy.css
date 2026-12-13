@@ -1,0 +1,470 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    /* Palet warna selaras dengan Logo EventKuy (Deep Navy + Rose Pink) */
+    --ek-primary: #e82868;
+    --ek-primary-dark: #c91d57;
+    --ek-primary-soft: #fde8ef;
+    --ek-navy: #162238;
+    --ek-accent: #e82868;
+    --ek-accent-hover: #c91d57;
+    --ek-bg: #fcf9fa;
+    --ek-surface: #ffffff;
+    --ek-border: #efe3e7;
+    --ek-text: #162238;
+    --ek-muted: #646b7a;
+    --ek-radius: 16px;
+    --ek-shadow: 0 8px 24px rgba(22, 34, 56, 0.06);
+    --ek-shadow-hover: 0 14px 32px rgba(232, 40, 104, 0.16);
+
+    /* Sinkronkan Bootstrap 5 variables dengan brand EventKuy */
+    --bs-primary: #e82868;
+    --bs-primary-rgb: 232, 40, 104;
+    --bs-link-color: #c91d57;
+    --bs-link-hover-color: #a61546;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--ek-bg);
+    color: var(--ek-text);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Override Bootstrap primary utilities agar seragam dengan logo */
+.text-primary {
+    color: var(--ek-primary) !important;
+}
+
+.bg-primary {
+    background-color: var(--ek-primary) !important;
+}
+
+.bg-primary-subtle {
+    background-color: var(--ek-primary-soft) !important;
+    color: var(--ek-primary-dark) !important;
+}
+
+.btn-primary {
+    background-color: var(--ek-primary);
+    border-color: var(--ek-primary);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--ek-primary-dark);
+    border-color: var(--ek-primary-dark);
+}
+
+.btn-outline-primary {
+    color: var(--ek-primary);
+    border-color: var(--ek-primary);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+    background-color: var(--ek-primary);
+    border-color: var(--ek-primary);
+    color: #fff;
+}
+
+.list-group-item.active {
+    background-color: var(--ek-primary);
+    border-color: var(--ek-primary);
+}
+
+.form-check-input:checked {
+    background-color: var(--ek-primary);
+    border-color: var(--ek-primary);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #f38bae;
+    box-shadow: 0 0 0 0.2rem rgba(232, 40, 104, 0.15);
+}
+
+/* Navbar */
+.ek-navbar {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--ek-border);
+}
+
+.ek-search-pill {
+    background: #f6eff2;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 0.35rem 0.75rem;
+    transition: all 0.2s ease;
+}
+
+.ek-search-pill:focus-within {
+    background: #fff;
+    border-color: var(--ek-primary);
+    box-shadow: 0 0 0 3px rgba(232, 40, 104, 0.14);
+}
+
+.ek-search-pill input {
+    border: none;
+    background: transparent;
+    outline: none;
+    box-shadow: none !important;
+}
+
+/* Buttons */
+.btn-ek-primary {
+    background: var(--ek-primary);
+    border-color: var(--ek-primary);
+    color: #fff;
+    font-weight: 600;
+    border-radius: 10px;
+}
+
+.btn-ek-primary:hover {
+    background: var(--ek-primary-dark);
+    border-color: var(--ek-primary-dark);
+    color: #fff;
+}
+
+.btn-ek-accent {
+    background: var(--ek-accent);
+    border-color: var(--ek-accent);
+    color: #fff;
+    font-weight: 700;
+    border-radius: 12px;
+    transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.btn-ek-accent:hover {
+    background: var(--ek-accent-hover);
+    border-color: var(--ek-accent-hover);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* Hero & Floating Search Widget */
+.ek-hero {
+    background: linear-gradient(125deg, #162238 0%, #5b1f49 52%, #e82868 100%);
+    color: #fff;
+    padding: 3rem 0 5.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.ek-hero::after {
+    content: "";
+    position: absolute;
+    width: 480px;
+    height: 480px;
+    right: -120px;
+    top: -160px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.ek-hero-carousel img {
+    height: 320px;
+    object-fit: cover;
+    border-radius: 18px;
+}
+
+.ek-floating-search {
+    margin-top: -3.2rem;
+    position: relative;
+    z-index: 10;
+    background: var(--ek-surface);
+    border-radius: 18px;
+    box-shadow: 0 18px 40px rgba(22, 34, 56, 0.12);
+    border: 1px solid var(--ek-border);
+    padding: 1.25rem;
+}
+
+/* Category Icon Tiles */
+.ek-category-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.55rem;
+    padding: 1rem 0.75rem;
+    border-radius: 16px;
+    background: #fff;
+    border: 1px solid var(--ek-border);
+    color: var(--ek-text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(22, 34, 56, 0.04);
+    height: 100%;
+}
+
+.ek-category-tile .ek-cat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ek-primary-soft);
+    color: var(--ek-primary);
+    font-size: 1.25rem;
+    transition: all 0.2s ease;
+}
+
+.ek-category-tile:hover,
+.ek-category-tile.active {
+    border-color: var(--ek-primary);
+    transform: translateY(-3px);
+    box-shadow: var(--ek-shadow-hover);
+    color: var(--ek-primary);
+}
+
+.ek-category-tile:hover .ek-cat-icon,
+.ek-category-tile.active .ek-cat-icon {
+    background: var(--ek-primary);
+    color: #fff;
+}
+
+/* Category Quick Pills */
+.ek-pill-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--ek-border);
+    color: var(--ek-text);
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.ek-pill-link:hover,
+.ek-pill-link.active {
+    background: var(--ek-primary);
+    border-color: var(--ek-primary);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* Event Cards */
+.ek-card {
+    background: var(--ek-surface);
+    border: 1px solid var(--ek-border);
+    border-radius: var(--ek-radius);
+    box-shadow: var(--ek-shadow);
+    overflow: hidden;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.ek-event-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--ek-shadow-hover);
+}
+
+.ek-event-thumb {
+    position: relative;
+    overflow: hidden;
+    height: 190px;
+}
+
+.ek-event-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.ek-event-card:hover .ek-event-thumb img {
+    transform: scale(1.05);
+}
+
+.ek-date-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(22, 34, 56, 0.88);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+}
+
+.ek-badge-cat {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(6px);
+    color: var(--ek-navy);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+}
+
+.ek-price {
+    color: var(--ek-primary);
+    font-weight: 800;
+    font-size: 1.05rem;
+}
+
+/* Partner Banner */
+.ek-partner-banner {
+    background: linear-gradient(120deg, #162238 0%, #6d1f4d 55%, #e82868 100%);
+    color: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+/* Visual Payment Method Selector */
+.ek-pay-card {
+    display: block;
+    border: 1.5px solid var(--ek-border);
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    background: #fff;
+    height: 100%;
+}
+
+.ek-pay-card:hover {
+    border-color: var(--ek-primary);
+}
+
+.btn-check:checked + .ek-pay-card {
+    border-color: var(--ek-primary);
+    background: var(--ek-primary-soft);
+    box-shadow: 0 0 0 3px rgba(232, 40, 104, 0.14);
+}
+
+/* Checkout Stepper */
+.ek-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.ek-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background: #f1e6ea;
+    color: var(--ek-muted);
+}
+
+.ek-step.active {
+    background: var(--ek-primary);
+    color: #fff;
+}
+
+.ek-step.done {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+/* E-Ticket Stub */
+.ek-ticket-stub {
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--ek-border);
+    box-shadow: 0 16px 36px rgba(22, 34, 56, 0.08);
+    background: #fff;
+}
+
+.ek-ticket-qr-pane {
+    background: linear-gradient(180deg, #fff8fa 0%, #fde8ef 100%);
+    border-left: 2px dashed #e3b8c6;
+}
+
+@media (max-width: 767.98px) {
+    .ek-ticket-qr-pane {
+        border-left: none;
+        border-top: 2px dashed #e3b8c6;
+    }
+}
+
+/* Portal Sidebar (Organizer & Admin) */
+.ek-portal-sidebar {
+    background: linear-gradient(180deg, #162238 0%, #0f1727 100%);
+    color: #fff;
+}
+
+@media (min-width: 992px) {
+    .ek-portal-sidebar {
+        width: 260px;
+        min-height: 100vh;
+        transition: margin-left .3s ease;
+    }
+    .sidebar-collapsed .ek-portal-sidebar {
+        margin-left: -260px;
+    }
+}
+
+.ek-portal-sidebar .nav-link {
+    color: #b8c2d3;
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    transition: all 0.18s ease;
+}
+
+.ek-portal-sidebar .nav-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.ek-portal-sidebar .nav-link.active {
+    color: #fff;
+    background: var(--ek-primary);
+    box-shadow: 0 6px 16px rgba(232, 40, 104, 0.35);
+}
+
+/* Footer */
+.ek-footer {
+    background: #162238;
+    color: #d8dee9;
+}
+
+.ek-footer a {
+    color: #a6b1c2;
+    text-decoration: none;
+}
+
+.ek-footer a:hover {
+    color: #fff;
+}
+
+/* Print mode untuk E-Tiket */
+@media print {
+    .ek-navbar, .ek-footer, .no-print {
+        display: none !important;
+    }
+    body {
+        background: #fff !important;
+    }
+    .ek-ticket-stub {
+        box-shadow: none !important;
+        border: 1px solid #adb5bd !important;
+        break-inside: avoid;
+    }
+}
