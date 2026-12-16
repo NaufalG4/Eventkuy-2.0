@@ -31,6 +31,8 @@ return new class extends Migration
             $table->text('refund_reason')->nullable();
             $table->timestamp('refund_requested_at')->nullable();
             $table->timestamp('refund_processed_at')->nullable();
+            $table->string('payment_note')->nullable();
+            $table->timestamp('payment_submitted_at')->nullable();
             $table->timestamp('paid_at')->nullable();
             $table->timestamp('expires_at')->nullable();
             $table->timestamps();

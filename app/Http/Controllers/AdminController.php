@@ -6,6 +6,8 @@ use App\Models\Event;
 use App\Models\Order;
 use App\Models\Promo;
 use App\Models\TicketCategory;
+use Illuminate\Support\Str;
+use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -205,7 +207,8 @@ class AdminController extends Controller
         $search = trim((string) $request->query('q', ''));
 
         $orders = Order::with(['user', 'event', 'category', 'tickets'])
-            ->when($status, fn ($q) => $q->where('status_pembayaran', $status))
+            ->when($status === 'Menunggu Konfirmasi', fn ($q) => $q->where('status_pembayaran', 'Belum Bayar')->whereNotNull('payment_submitted_at'))
+            ->when($status && $status !== 'Menunggu Konfirmasi', fn ($q) => $q->where('status_pembayaran', $status))
             ->when($eventId, fn ($q) => $q->where('event_id', $eventId))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
@@ -221,6 +224,70 @@ class AdminController extends Controller
         $eventsList = Event::orderBy('judul')->get();
 
         return view('Admin.PantauTransaksiAdmin', compact('orders', 'groupedOrders', 'eventsList', 'status', 'eventId', 'search'));
+    }
+
+    public function confirmPayment(Order $order): RedirectResponse
+    {
+        if ($order->status_pembayaran === 'Sudah Bayar') {
+            return back()->with('success', "Order {$order->order_number} sudah lunas sebelumnya.");
+        }
+
+        if ($order->status_pembayaran !== 'Belum Bayar') {
+            return back()->with('error', 'Hanya pesanan Belum Bayar yang dapat dikonfirmasi.');
+        }
+
+        try {
+            DB::transaction(function () use ($order) {
+                $lockedOrder = Order::lockForUpdate()->findOrFail($order->id);
+                if ($lockedOrder->status_pembayaran !== 'Belum Bayar') {
+                    return;
+                }
+
+                $category = TicketCategory::lockForUpdate()->findOrFail($lockedOrder->ticket_category_id);
+                if ($category->sisaKuota() < $lockedOrder->quantity) {
+                    throw new \RuntimeException('Kuota tiket tidak mencukupi untuk mengonfirmasi order ini.');
+                }
+
+                $category->increment('terjual', $lockedOrder->quantity);
+                if ($category->sisaKuota() <= 0) {
+                    $category->update(['status_kategori' => 'Habis']);
+                }
+
+                $lockedOrder->update([
+                    'status_pembayaran' => 'Sudah Bayar',
+                    'paid_at' => now(),
+                ]);
+
+                for ($i = 0; $i < $lockedOrder->quantity; $i++) {
+                    Ticket::create([
+                        'order_id' => $lockedOrder->id,
+                        'kode_tiket' => strtoupper(Str::random(3) . '-' . Str::random(3) . '-' . Str::random(3)),
+                        'status_tiket' => 'Aktif',
+                    ]);
+                }
+            });
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Pembayaran order {$order->order_number} berhasil dikonfirmasi. E-Tiket customer telah aktif.");
+    }
+
+    public function rejectPayment(Order $order): RedirectResponse
+    {
+        if ($order->status_pembayaran !== 'Belum Bayar') {
+            return back()->with('error', 'Hanya pesanan Belum Bayar yang dapat dibatalkan.');
+        }
+
+        if ($order->kode_promo) {
+            Promo::where('kode', $order->kode_promo)
+                ->where('terpakai', '>', 0)
+                ->decrement('terpakai');
+        }
+
+        $order->update(['status_pembayaran' => 'Dibatalkan']);
+
+        return back()->with('success', "Pesanan {$order->order_number} dibatalkan.");
     }
 
     public function approveRefund(Order $order): RedirectResponse

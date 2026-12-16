@@ -31,6 +31,8 @@ class Order extends Model
         'refund_reason',
         'refund_requested_at',
         'refund_processed_at',
+        'payment_note',
+        'payment_submitted_at',
         'paid_at',
         'expires_at',
     ];
@@ -39,6 +41,7 @@ class Order extends Model
     {
         return [
             'tanggal_lahir' => 'date',
+            'payment_submitted_at' => 'datetime',
             'paid_at' => 'datetime',
             'expires_at' => 'datetime',
             'refund_requested_at' => 'datetime',
@@ -66,6 +69,11 @@ class Order extends Model
         return $this->hasMany(Ticket::class);
     }
 
+    public function isWaitingAdminConfirmation(): bool
+    {
+        return $this->status_pembayaran === 'Belum Bayar' && $this->payment_submitted_at !== null;
+    }
+
     public function hasUsedTickets(): bool
     {
         return $this->tickets->contains('status_tiket', 'Sudah Digunakan');
@@ -79,6 +87,7 @@ class Order extends Model
     public static function expireOverdueOrders(): void
     {
         $overdue = self::where('status_pembayaran', 'Belum Bayar')
+            ->whereNull('payment_submitted_at')
             ->whereNotNull('expires_at')
             ->where('expires_at', '<', now())
             ->get();

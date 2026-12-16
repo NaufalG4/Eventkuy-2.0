@@ -218,7 +218,7 @@ class CustomerController extends Controller
         return view('Bayar', compact('order'));
     }
 
-    public function confirmPayment(Order $order): RedirectResponse
+    public function confirmPayment(Request $request, Order $order): RedirectResponse
     {
         abort_if($order->user_id !== Auth::id(), 403);
         Order::expireOverdueOrders();
@@ -233,33 +233,30 @@ class CustomerController extends Controller
                 ->with('error', 'Batas waktu pembayaran telah berakhir. Silakan buat pesanan baru.');
         }
 
-        DB::transaction(function () use ($order) {
-            $category = TicketCategory::lockForUpdate()->findOrFail($order->ticket_category_id);
+        $validated = $request->validate([
+            'payment_note' => ['nullable', 'string', 'max:255'],
+        ]);
 
-            if ($category->sisaKuota() < $order->quantity) {
-                abort(422, 'Kuota tiket sudah habis.');
-            }
+        $order->update([
+            'payment_note' => $validated['payment_note'] ?? $order->payment_note,
+            'payment_submitted_at' => $order->payment_submitted_at ?? now(),
+        ]);
 
-            $category->increment('terjual', $order->quantity);
-            if ($category->sisaKuota() <= 0) {
-                $category->update(['status_kategori' => 'Habis']);
-            }
+        return redirect()->route('customer.pay', $order)
+            ->with('success', 'Konfirmasi pembayaran dikirim! Pesanan Anda sedang diverifikasi oleh Admin.');
+    }
 
-            $order->update([
-                'status_pembayaran' => 'Sudah Bayar',
-                'paid_at' => now(),
-            ]);
+    public function paymentStatus(Order $order): JsonResponse
+    {
+        abort_if($order->user_id !== Auth::id(), 403);
+        Order::expireOverdueOrders();
+        $order->refresh();
 
-            for ($i = 0; $i < $order->quantity; $i++) {
-                Ticket::create([
-                    'order_id' => $order->id,
-                    'kode_tiket' => strtoupper(Str::random(3) . '-' . Str::random(3) . '-' . Str::random(3)),
-                    'status_tiket' => 'Aktif',
-                ]);
-            }
-        });
-
-        return redirect()->route('customer.ticket', $order)->with('success', 'Pembayaran berhasil! Tiket Anda sudah aktif.');
+        return response()->json([
+            'status_pembayaran' => $order->status_pembayaran,
+            'waiting_admin' => $order->isWaitingAdminConfirmation(),
+            'ticket_url' => $order->status_pembayaran === 'Sudah Bayar' ? route('customer.ticket', $order) : null,
+        ]);
     }
 
     public function checkPromo(Request $request): JsonResponse

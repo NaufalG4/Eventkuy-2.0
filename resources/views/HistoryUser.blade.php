@@ -19,12 +19,16 @@
     <div class="d-flex flex-column gap-3">
         @forelse ($orders as $order)
             @php
-                $badgeClass = match ($order->status_pembayaran) {
-                    'Sudah Bayar' => 'bg-success',
-                    'Menunggu Refund' => 'bg-info text-dark',
-                    'Direfund' => 'bg-secondary',
+                $isWaitingAdmin = $order->isWaitingAdminConfirmation();
+                $badgeClass = match (true) {
+                    $order->status_pembayaran === 'Sudah Bayar' => 'bg-success',
+                    $order->status_pembayaran === 'Menunggu Refund' => 'bg-info text-dark',
+                    $order->status_pembayaran === 'Direfund' => 'bg-secondary',
+                    $order->status_pembayaran === 'Dibatalkan' => 'bg-danger',
+                    $isWaitingAdmin => 'bg-primary text-white',
                     default => 'bg-warning text-dark',
                 };
+                $badgeText = $isWaitingAdmin ? 'Menunggu Konfirmasi Admin' : $order->status_pembayaran;
             @endphp
             <div class="ek-card p-3 p-md-4">
                 <div class="row align-items-center g-3">
@@ -33,7 +37,7 @@
                     </div>
                     <div class="col-md-5">
                         <div class="d-flex flex-wrap gap-1 mb-1">
-                            <span class="badge {{ $badgeClass }}">{{ $order->status_pembayaran }}</span>
+                            <span class="badge {{ $badgeClass }}">{{ $badgeText }}</span>
                             @if ($order->kode_promo)
                                 <span class="badge bg-primary-subtle text-primary">Promo: {{ $order->kode_promo }}</span>
                             @endif
@@ -73,12 +77,17 @@
                                 <span class="small text-muted text-center">Sudah dipakai</span>
                             @endif
                         @elseif ($order->status_pembayaran === 'Belum Bayar')
-                            <a href="{{ route('customer.pay', $order) }}" class="btn btn-ek-primary w-100">Bayar</a>
-                            <form action="{{ route('customer.order.cancel', $order) }}" method="POST" onsubmit="return confirm('Batalkan pesanan ini?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-outline-danger btn-sm w-100">Batalkan</button>
-                            </form>
+                            @if ($isWaitingAdmin)
+                                <a href="{{ route('customer.pay', $order) }}" class="btn btn-outline-primary btn-sm w-100">Cek Status</a>
+                                <span class="badge bg-info-subtle text-info border py-2">Verifikasi Admin</span>
+                            @else
+                                <a href="{{ route('customer.pay', $order) }}" class="btn btn-ek-primary w-100">Bayar</a>
+                                <form action="{{ route('customer.order.cancel', $order) }}" method="POST" onsubmit="return confirm('Batalkan pesanan ini?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">Batalkan</button>
+                                </form>
+                            @endif
                         @elseif ($order->status_pembayaran === 'Menunggu Refund')
                             <span class="badge bg-info-subtle text-info border py-2">Menunggu Admin</span>
                         @elseif ($order->status_pembayaran === 'Dibatalkan')

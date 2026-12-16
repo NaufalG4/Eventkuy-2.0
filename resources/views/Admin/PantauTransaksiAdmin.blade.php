@@ -22,6 +22,7 @@
         <select name="status" class="form-select" style="width: 180px;" onchange="this.form.submit()">
             <option value="">Semua Status</option>
             <option value="Sudah Bayar" {{ $status === 'Sudah Bayar' ? 'selected' : '' }}>Sudah Bayar</option>
+            <option value="Menunggu Konfirmasi" {{ $status === 'Menunggu Konfirmasi' ? 'selected' : '' }}>Menunggu Konfirmasi</option>
             <option value="Belum Bayar" {{ $status === 'Belum Bayar' ? 'selected' : '' }}>Belum Bayar</option>
             <option value="Menunggu Refund" {{ $status === 'Menunggu Refund' ? 'selected' : '' }}>Menunggu Refund</option>
             <option value="Direfund" {{ $status === 'Direfund' ? 'selected' : '' }}>Direfund</option>
@@ -99,13 +100,16 @@
                     <tbody>
                         @foreach ($eventOrders as $order)
                             @php
-                                $badgeClass = match ($order->status_pembayaran) {
-                                    'Sudah Bayar' => 'bg-success',
-                                    'Menunggu Refund' => 'bg-info text-dark',
-                                    'Direfund' => 'bg-secondary',
-                                    'Dibatalkan' => 'bg-danger',
+                                $isWaitingAdmin = $order->isWaitingAdminConfirmation();
+                                $badgeClass = match (true) {
+                                    $order->status_pembayaran === 'Sudah Bayar' => 'bg-success',
+                                    $order->status_pembayaran === 'Menunggu Refund' => 'bg-info text-dark',
+                                    $order->status_pembayaran === 'Direfund' => 'bg-secondary',
+                                    $order->status_pembayaran === 'Dibatalkan' => 'bg-danger',
+                                    $isWaitingAdmin => 'bg-primary text-white',
                                     default => 'bg-warning text-dark',
                                 };
+                                $statusLabel = $isWaitingAdmin ? 'Menunggu Konfirmasi' : $order->status_pembayaran;
                             @endphp
                             <tr>
                                 <td class="fw-semibold">{{ $order->order_number }}</td>
@@ -122,7 +126,10 @@
                                     @endif
                                 </td>
                                 <td>
-                                    <span class="badge {{ $badgeClass }}">{{ $order->status_pembayaran }}</span>
+                                    <span class="badge {{ $badgeClass }}">{{ $statusLabel }}</span>
+                                    @if ($order->payment_note)
+                                        <small class="d-block text-muted mt-1"><i class="bi bi-receipt me-1"></i>{{ $order->payment_note }}</small>
+                                    @endif
                                     @if ($order->refund_method)
                                         <small class="d-block text-dark fw-semibold mt-1">
                                             <i class="bi bi-wallet2 me-1 text-primary"></i>{{ $order->refund_method }}: {{ $order->refund_account }}
@@ -133,7 +140,20 @@
                                     @endif
                                 </td>
                                 <td>
-                                    @if ($order->status_pembayaran === 'Menunggu Refund')
+                                    @if ($order->status_pembayaran === 'Belum Bayar')
+                                        <div class="d-flex gap-1">
+                                            <form action="{{ route('admin.transactions.confirm-payment', $order) }}" method="POST"
+                                                  onsubmit="return confirm('Konfirmasi pembayaran untuk order {{ $order->order_number }} dan terbitkan E-Tiket?');">
+                                                @csrf
+                                                <button type="submit" class="btn btn-sm btn-success">Konfirmasi Bayar</button>
+                                            </form>
+                                            <form action="{{ route('admin.transactions.reject-payment', $order) }}" method="POST"
+                                                  onsubmit="return confirm('Batalkan pesanan {{ $order->order_number }}?');">
+                                                @csrf
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Batalkan</button>
+                                            </form>
+                                        </div>
+                                    @elseif ($order->status_pembayaran === 'Menunggu Refund')
                                         <div class="d-flex gap-1">
                                             <form action="{{ route('admin.transactions.approve-refund', $order) }}" method="POST"
                                                   onsubmit="return confirm('Setujui refund dan kembalikan dana ke {{ addslashes($order->refund_method ?? 'tujuan') }} ({{ addslashes($order->refund_account ?? '-') }})?');">

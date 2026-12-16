@@ -34,6 +34,7 @@ Route::middleware(['auth', 'role:Customer'])->group(function () {
 
     Route::get('/Bayar/{order?}', [CustomerController::class, 'showPayment'])->name('customer.pay');
     Route::post('/Bayar/{order}', [CustomerController::class, 'confirmPayment'])->name('customer.pay.confirm');
+    Route::get('/Bayar/{order}/status', [CustomerController::class, 'paymentStatus'])->name('customer.pay.status');
     Route::delete('/Bayar/{order}/cancel', [CustomerController::class, 'cancelOrder'])->name('customer.order.cancel');
     Route::post('/HistoryUser/{order}/refund', [CustomerController::class, 'requestRefund'])->name('customer.order.refund');
 
@@ -117,6 +118,8 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::delete('/HapusPengguna/{user}', [AdminController::class, 'deleteUser'])->name('admin.users.destroy');
 
     Route::get('/PantauTransaksiAdmin', [AdminController::class, 'transactions'])->name('admin.transactions');
+    Route::post('/PantauTransaksiAdmin/{order}/confirm-payment', [AdminController::class, 'confirmPayment'])->name('admin.transactions.confirm-payment');
+    Route::post('/PantauTransaksiAdmin/{order}/reject-payment', [AdminController::class, 'rejectPayment'])->name('admin.transactions.reject-payment');
     Route::post('/PantauTransaksiAdmin/{order}/approve-refund', [AdminController::class, 'approveRefund'])->name('admin.transactions.approve-refund');
     Route::post('/PantauTransaksiAdmin/{order}/reject-refund', [AdminController::class, 'rejectRefund'])->name('admin.transactions.reject-refund');
 

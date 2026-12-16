@@ -16,18 +16,31 @@
         <div class="col-lg-7">
             <div class="ek-card p-4 p-md-5 text-center">
                 @php
-                    $payBadge = match($order->status_pembayaran) {
-                        'Sudah Bayar' => 'bg-success',
-                        'Dibatalkan' => 'bg-danger',
+                    $isWaitingAdmin = $order->isWaitingAdminConfirmation();
+                    $payBadge = match(true) {
+                        $order->status_pembayaran === 'Sudah Bayar' => 'bg-success',
+                        $order->status_pembayaran === 'Dibatalkan' => 'bg-danger',
+                        $isWaitingAdmin => 'bg-info text-dark',
                         default => 'bg-warning text-dark',
                     };
+                    $payLabel = $isWaitingAdmin ? 'MENUNGGU KONFIRMASI ADMIN' : strtoupper($order->status_pembayaran);
                 @endphp
                 <span class="badge {{ $payBadge }} rounded-pill px-3 py-2 mb-3">
-                    {{ strtoupper($order->status_pembayaran) }}
+                    {{ $payLabel }}
                 </span>
-                <h3 class="fw-bold mb-1">{{ $order->status_pembayaran === 'Dibatalkan' ? 'Pesanan Kedaluwarsa / Dibatalkan' : 'Selesaikan Pembayaran' }}</h3>
+                <h3 class="fw-bold mb-1">
+                    @if ($order->status_pembayaran === 'Dibatalkan')
+                        Pesanan Kedaluwarsa / Dibatalkan
+                    @elseif ($order->status_pembayaran === 'Sudah Bayar')
+                        Pembayaran Dikonfirmasi
+                    @elseif ($isWaitingAdmin)
+                        Menunggu Verifikasi Admin
+                    @else
+                        Selesaikan Pembayaran
+                    @endif
+                </h3>
                 <p class="text-muted small mb-2">Order No: <strong>{{ $order->order_number }}</strong></p>
-                @if ($order->status_pembayaran === 'Belum Bayar' && $order->expires_at)
+                @if ($order->status_pembayaran === 'Belum Bayar' && ! $isWaitingAdmin && $order->expires_at)
                     <div class="alert alert-warning py-2 px-3 small d-inline-block mb-3">
                         <i class="bi bi-clock me-1"></i>Batas waktu bayar: <strong id="payCountdown" data-expires="{{ $order->expires_at->toIso8601String() }}">--:--:--</strong>
                     </div>
@@ -116,16 +129,34 @@
                     </a>
                 @elseif ($order->status_pembayaran === 'Dibatalkan')
                     <div class="alert alert-danger small mb-3">
-                        Pesanan ini telah dibatalkan karena melewati batas waktu pembayaran 24 jam.
+                        Pesanan ini telah dibatalkan.
                     </div>
                     <a href="{{ route('events.show', $order->event) }}" class="btn btn-ek-primary btn-lg w-100">
                         Pesan Ulang Tiket
                     </a>
+                @elseif ($isWaitingAdmin)
+                    <div class="alert alert-info text-start small mb-3">
+                        <div class="fw-bold mb-1"><i class="bi bi-hourglass-split me-1"></i>Pembayaran Sedang Diverifikasi Admin</div>
+                        <div>Konfirmasi Anda telah diterima{{ $order->payment_note ? ' (' . $order->payment_note . ')' : '' }}. Halaman ini otomatis mengarahkan ke E-Tiket begitu Admin menyetujui pembayaran Anda.</div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{{ route('customer.pay', $order) }}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Cek Status Sekarang
+                        </a>
+                        <a href="{{ route('customer.history') }}" class="btn btn-light border w-100">
+                            Riwayat Pesanan
+                        </a>
+                    </div>
                 @else
-                    <form action="{{ route('customer.pay.confirm', $order) }}" method="POST" class="mb-2">
+                    <form action="{{ route('customer.pay.confirm', $order) }}" method="POST" class="mb-2 text-start">
                         @csrf
+                        <div class="mb-3">
+                            <label for="payment_note" class="form-label small fw-semibold">Catatan / Nama Pengirim / No. Referensi (Opsional)</label>
+                            <input type="text" class="form-control" id="payment_note" name="payment_note"
+                                   placeholder="Contoh: Transfer a.n. Budi / Ref #88123">
+                        </div>
                         <button type="submit" id="confirmPayBtn" class="btn btn-ek-primary btn-lg w-100">
-                            <i class="bi bi-shield-check me-2"></i>Konfirmasi &amp; Bayar Sekarang
+                            <i class="bi bi-send-check me-2"></i>Saya Sudah Bayar (Kirim ke Admin)
                         </button>
                     </form>
                     <form action="{{ route('customer.order.cancel', $order) }}" method="POST" onsubmit="return confirm('Batalkan pesanan ini?');">
@@ -163,6 +194,20 @@
         updateTimer();
         setInterval(updateTimer, 1000);
     }
+
+    @if ($order->status_pembayaran === 'Belum Bayar' && $order->isWaitingAdminConfirmation())
+    setInterval(async () => {
+        try {
+            const res = await fetch('{{ route('customer.pay.status', $order) }}');
+            const data = await res.json();
+            if (data.status_pembayaran === 'Sudah Bayar' && data.ticket_url) {
+                window.location.href = data.ticket_url;
+            } else if (data.status_pembayaran === 'Dibatalkan') {
+                window.location.reload();
+            }
+        } catch (e) {}
+    }, 5000);
+    @endif
 </script>
 <script>
     const qrisBox = document.getElementById('qrisPayBox');
